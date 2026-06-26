@@ -1,0 +1,141 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sora: 'Sora', sans-serif;
+  --font-plex-mono: 'IBM Plex Mono', monospace;
+
+  /* micro-interactions: 150-200ms ease-out */
+  --ease-out-micro: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 180ms;
+
+  /* structural layout reflows: 300-400ms ease-in-out */
+  --ease-inout-structural: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-structural: 360ms;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: #f8fafc;
+}
+
+body {
+  background-color: transparent;
+  color: #111827;
+  min-height: 100vh;
+}
+
+::selection {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+/* Visible keyboard focus, never suppressed */
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* --- Entrance orchestration --------------------------------------------- */
+/* Total choreographed budget across the hero is <=500ms. Each item is a
+   short native CSS animation with a staggered delay; nothing here runs on
+   the main thread via JS, so it never blocks TTI or indexing. */
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.enter-step {
+  animation: enter-rise 260ms var(--ease-out-micro) both;
+}
+.enter-step[data-step='0'] {
+  animation-delay: 0ms;
+}
+.enter-step[data-step='1'] {
+  animation-delay: 60ms;
+}
+.enter-step[data-step='2'] {
+  animation-delay: 120ms;
+}
+.enter-step[data-step='3'] {
+  animation-delay: 180ms;
+}
+.enter-step[data-step='4'] {
+  animation-delay: 240ms;
+}
+
+/* --- Pipeline packet travel (hero signature element) --------------------- */
+@keyframes packet-travel {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+.packet-dot {
+  offset-rotate: 0deg;
+  animation: packet-travel 3.2s linear infinite;
+}
+
+/* --- Structural reflow: bento <-> accordion ------------------------------ */
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  overflow: hidden;
+  transition: grid-template-rows var(--dur-structural) var(--ease-inout-structural);
+}
+.accordion-panel[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+.accordion-panel > .accordion-panel__inner {
+  min-height: 0;
+}
+
+/* --- Micro-interaction utility ------------------------------------------ */
+.micro {
+  transition: color var(--dur-micro) var(--ease-out-micro),
+    background-color var(--dur-micro) var(--ease-out-micro),
+    border-color var(--dur-micro) var(--ease-out-micro),
+    transform var(--dur-micro) var(--ease-out-micro),
+    opacity var(--dur-micro) var(--ease-out-micro);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Tabular figures everywhere a price or stat renders, so digits don't jitter
+   in width when the leaf re-renders on currency/billing change. */
+.price-tag,
+.stat-figure {
+  font-variant-numeric: tabular-nums;
+}
+
+.shadow-soft {
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+}
